@@ -1633,9 +1633,9 @@
           255
         ],
         "zhcn_override": {
-          "font_size_modifier": 0.8500000238418579,
-          "outline_modifier": 0.800000011920929,
-          "resize_to_fit_width_modifier": 0.7799999713897705,
+          "font_size_modifier": 0.800000011920929,
+          "outline_modifier": 1.0,
+          "resize_to_fit_width_modifier": 1.0,
           "unbound_char_size_modifier": 1.0
         }
       },
@@ -2172,12 +2172,7 @@
           0,
           255
         ],
-        "zhcn_override": {
-          "font_size_modifier": 1.0,
-          "outline_modifier": 1.0,
-          "resize_to_fit_width_modifier": 1.0,
-          "unbound_char_size_modifier": 0.8999999761581421
-        }
+        "zhcn_override": {}
       },
       "cost": {
         "node": "RootObject/CostObject/CostUberText",
@@ -2647,7 +2642,12 @@
           0,
           255
         ],
-        "zhcn_override": {}
+        "zhcn_override": {
+          "font_size_modifier": 1.0,
+          "outline_modifier": 1.0,
+          "resize_to_fit_width_modifier": 1.0,
+          "unbound_char_size_modifier": 1.0
+        }
       },
       "cost": {
         "node": "RootObject/CostUberText",

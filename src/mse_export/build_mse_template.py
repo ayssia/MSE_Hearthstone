@@ -263,22 +263,21 @@ def compute_name_params(specs):
             w_mod = 1.0
 
         fs_eff = ns["font_size"] * tr.NAME_ZHCN_FS_SCALE * fs_mod
-        cs_init = ns["char_size_prefab"] * 0.01
-        vert_ratio_limit = 0.77 if bh <= 0.29 else 0.745
+        cs_prefab = ns["char_size_prefab"] * 0.01
+        cs = cs_prefab * tr.NAME_ZHCN_CS_SCALE
 
-        cs = cs_init
         for _ in range(20):
             em_ortho = fs_eff * cs * 0.1
-            if (em_ortho / bh) <= vert_ratio_limit:
+            if (em_ortho * 0.74) <= bh:
                 break
             cs *= 0.95
 
         em_ortho = fs_eff * cs * 0.1
         em_px = (em_ortho / bw) * rt_w * tr.NAME_PIL_K
-        trk = tr.NAME_TRACKING_PX * (cs / cs_init) * fs_mod
+        trk = tr.NAME_TRACKING_PX * (cs / cs_prefab) * fs_mod
         base_stroke = tr.NAME_REF_STROKE * (ns["outline_size"] / 3.0) * out_mod * (tr.NAME_REF_BW / bw)
         base_stroke = min(base_stroke, 2.75)
-        stroke = base_stroke * (cs / cs_init)
+        stroke = base_stroke * (cs / cs_prefab)
         shrink_to = 0.92 * w_mod
 
         x0, y0, x1, y1 = cspec["name_mesh"]["bbox_px"]

@@ -550,12 +550,12 @@ def main():
             node_scale_w = sx_world
             em_px_540 = fs * (cs * 0.01) * 0.1 * node_scale_w * ppu
 
-            # Extract zhCN (locale=14) localized overrides if present
+            # Extract zhCN (Locale.zhCN = 9 in Blizzard.T5.Localization.Locale; 14 is jaJP)
             loc_zhcn = {}
             ls_raw = u.get("m_LocalizedSettings")
             if isinstance(ls_raw, dict):
                 for item in (ls_raw.get("m_LocaleAdjustments") or ls_raw.get("m_LocaleSettings") or []):
-                    if item.get("m_Locale") == 14:
+                    if item.get("m_Locale") == 9:
                         loc_zhcn = {
                             "font_size_modifier": float(item.get("m_FontSizeModifier") or 1.0),
                             "outline_modifier": float(item.get("m_OutlineModifier") or 1.0),

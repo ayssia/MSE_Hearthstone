@@ -64,7 +64,7 @@ def audit_localized_and_strips():
             arr = ls.get("m_LocaleAdjustments") or ls.get("m_LocaleSettings") or []
             for item in arr:
                 loc = item.get("m_Locale")
-                if loc in (12, 13, 14, "zhCN"):
+                if loc in (8, 9, 14, "zhCN"):
                     print(f"           m_LocalizedSettings[{loc}]: {item}")
         elif ls:
             print(f"           m_LocalizedSettings: {ls}")

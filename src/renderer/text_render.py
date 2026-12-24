@@ -25,13 +25,16 @@ FONT_NUM_PATH = os.path.join(FONT_DIR, "BelweNumbers__d8e73c8f.ttf")
 # Reference PPU from v1 native 1:1 client measurements (Card_Hand_Ally)
 REF_PPU = 339.15
 
-# Name RT calibration (verified against client 300x47 / 300x44 RenderTexture)
+# Name RT calibration (verified against live client 300x47 / 300x44 RenderTexture & text.json):
 # In UberTextRenderToTexture.SetupMatrices, Ortho viewport covers (bw, bh) in local units.
-# zhCN FontDef scales fontSize 40 -> 45 (x1.125).
+# zhCN Belwe_Outline FontDef scales fontSize 40 -> 45 (x1.125) and characterSize x0.95
+# (confirmed to 10 digits on live client tm.characterSize = 0.0474999957 = 5f * 0.01f * 0.95f
+# even on empty h=0.48 NameUberText).
 # At minion (bw=1.90, bh=0.30, tm_cs=0.0475): em_ortho = 45 * 0.0475 * 0.1 = 0.21375 -> 33.75 RT px.
 # Measured PIL GLEI00M font_px matching client RT core height (23px) is 33.0 -> k_pil = 33.0 / 33.75 = 0.9778.
 RT_W = 300
 NAME_ZHCN_FS_SCALE = 45.0 / 40.0
+NAME_ZHCN_CS_SCALE = 0.95
 NAME_PIL_K = 33.0 / ((45.0 * 0.0475 * 0.1 / 1.90) * 300.0)
 NAME_REF_BW = 1.90
 NAME_REF_STROKE = 2.25
@@ -130,19 +133,13 @@ def _render_name_rt(name, name_spec, rt_scale=3, ss=2):
         w_mod = 1.0
 
     fs_eff = name_spec["font_size"] * NAME_ZHCN_FS_SCALE * fs_mod
-    cs_init = name_spec["char_size_prefab"] * 0.01  # e.g. 5.0 -> 0.05
+    cs_prefab = name_spec["char_size_prefab"] * 0.01  # e.g. 5.0 -> 0.05
+    cs_init = cs_prefab * NAME_ZHCN_CS_SCALE          # zhCN Belwe_Outline m_CharacterSizeModifier = 0.95
 
-    # Client ResizeToFit: shrink cs by 0.95 steps until both height and width fit within RT box.
-    # For minion (bh=0.30, fs=45, cs=0.05): single-line TextMesh bounds height ~ 1.28 * em_ortho
-    # exceeds 0.30 at cs=0.05 (0.288 + outline margin) -> client lands at cs=0.0475 (1 step).
-    # Power card (bh=0.31) has taller box -> stays at cs=0.0500 without shrinking!
+    # Client ResizeToFit: shrink cs by 0.95 steps until text fits within RT width & height.
+    # Single-line GLEI00M glyph height is ~0.74 * em_ortho (from TTF glyf bbox 0.71..0.74),
+    # which fits inside all 6 card prefabs' bh without spurious vertical shrinking.
     fit_w_limit = rt_w * 0.92 * w_mod
-    # Vertical fit threshold calibrated from client text.json tm_cs:
-    # minion (bh=0.30): 0.225/0.30=0.750 (Wait: client minion tm_cs=0.0475 too! Let's check exact UberText threshold)
-    # Using 0.745: minion (0.750>0.745 -> 1 step 0.712), spell (0.804>0.745 -> 1 step 0.763 -> Wait: needs 0.77!)
-    # Better: check against client's actual single-line height = em_ortho * 1.2012 vs bh,
-    # plus 1 step for bh<=0.30 as observed on both minion (0.0475) and spell (0.0475), while power (0.31) stays 0.05!
-    vert_ratio_limit = 0.77 if bh <= 0.29 else 0.745
 
     cs = cs_init
     base_stroke = NAME_REF_STROKE * (name_spec["outline_size"] / 3.0) * out_mod * (NAME_REF_BW / bw)
@@ -152,20 +149,20 @@ def _render_name_rt(name, name_spec, rt_scale=3, ss=2):
     for _ in range(30):
         em_ortho = fs_eff * cs * 0.1
         fpx = (em_ortho / bw) * rt_w * NAME_PIL_K
-        trk = NAME_TRACKING_PX * (cs / cs_init) * fs_mod
-        stroke_cur = base_stroke * (cs / cs_init)
+        trk = NAME_TRACKING_PX * (cs / cs_prefab) * fs_mod
+        stroke_cur = base_stroke * (cs / cs_prefab)
         f_meas = _font(FONT_NAME_PATH, fpx * 4)
         total_w = sum(f_meas.getlength(ch) / 4.0 for ch in name) + trk * max(0, len(name) - 1)
         fits_w = (total_w + 2.0 * stroke_cur) <= fit_w_limit
-        fits_h = (em_ortho / bh) <= vert_ratio_limit
+        fits_h = (em_ortho * 0.74) <= bh
         if fits_w and fits_h:
             break
         cs *= 0.95
 
     em_ortho = fs_eff * cs * 0.1
     fpx = (em_ortho / bw) * rt_w * NAME_PIL_K
-    trk = NAME_TRACKING_PX * (cs / cs_init) * fs_mod
-    stroke = base_stroke * (cs / cs_init)
+    trk = NAME_TRACKING_PX * (cs / cs_prefab) * fs_mod
+    stroke = base_stroke * (cs / cs_prefab)
 
     # Draw at K = rt_scale * ss for subpixel precision
     K = rt_scale * ss
