@@ -1,0 +1,715 @@
+{
+  "canvas": [
+    540,
+    670
+  ],
+  "prefab_accessories": {
+    "rune_holder": {
+      "client_node": "RootObject/RuneBanner/Card_Hand_Deathknight_Banner/RuneHolder_Mesh",
+      "compare": {
+        "pred_bbox": [
+          58.25,
+          135.73,
+          168.19,
+          224.27
+        ],
+        "cos_bbox": [
+          57.0,
+          136.0,
+          168.0,
+          227.0
+        ],
+        "d_center": [
+          0.72,
+          -1.5
+        ],
+        "d_size": [
+          -1.06,
+          -2.46
+        ]
+      }
+    },
+    "rune_slots": {
+      "one_1": {
+        "pred_bbox": [
+          46.51,
+          172.0,
+          103.28,
+          228.77
+        ],
+        "cos_bbox": [
+          52.0,
+          176.0,
+          98.0,
+          223.0
+        ],
+        "d_center": [
+          -0.11,
+          0.88
+        ],
+        "d_size": [
+          10.77,
+          9.77
+        ]
+      },
+      "two_1": {
+        "pred_bbox": [
+          46.51,
+          172.0,
+          103.28,
+          228.77
+        ],
+        "cos_bbox": [
+          52.0,
+          176.0,
+          98.0,
+          223.0
+        ],
+        "d_center": [
+          -0.11,
+          0.88
+        ],
+        "d_size": [
+          10.77,
+          9.77
+        ]
+      },
+      "two_2": {
+        "pred_bbox": [
+          84.26,
+          184.71,
+          141.03,
+          241.48
+        ],
+        "cos_bbox": [
+          90.0,
+          189.0,
+          136.0,
+          236.0
+        ],
+        "d_center": [
+          -0.35,
+          0.59
+        ],
+        "d_size": [
+          10.77,
+          9.77
+        ]
+      },
+      "three_1": {
+        "pred_bbox": [
+          50.06,
+          175.55,
+          99.73,
+          225.22
+        ],
+        "cos_bbox": [
+          54.0,
+          179.0,
+          95.0,
+          221.0
+        ],
+        "d_center": [
+          0.4,
+          0.38
+        ],
+        "d_size": [
+          8.67,
+          7.67
+        ]
+      },
+      "three_2": {
+        "pred_bbox": [
+          87.81,
+          188.26,
+          137.48,
+          237.93
+        ],
+        "cos_bbox": [
+          92.0,
+          192.0,
+          133.0,
+          234.0
+        ],
+        "d_center": [
+          0.14,
+          0.09
+        ],
+        "d_size": [
+          8.67,
+          7.67
+        ]
+      },
+      "three_3": {
+        "pred_bbox": [
+          123.63,
+          175.55,
+          173.31,
+          225.22
+        ],
+        "cos_bbox": [
+          128.0,
+          179.0,
+          169.0,
+          221.0
+        ],
+        "d_center": [
+          -0.03,
+          0.38
+        ],
+        "d_size": [
+          8.68,
+          7.67
+        ]
+      }
+    },
+    "multiclass_ribbon": {
+      "client_node": "RootObject/Multiclass_Ribbon/Ribbon_Root/Multiclass_Ribbon_mesh",
+      "compare": {
+        "pred_bbox": [
+          401.92,
+          214.43,
+          466.26,
+          303.21
+        ],
+        "cos_bbox": [
+          401.0,
+          215.0,
+          466.0,
+          303.0
+        ],
+        "d_center": [
+          0.59,
+          -0.18
+        ],
+        "d_size": [
+          -0.66,
+          0.78
+        ]
+      }
+    },
+    "faction_banner": {
+      "client_node": "RootObject/Mesh/Faction_Banner_Mesh/Lettuce_Faction_Horde",
+      "compare": {
+        "pred_bbox": [
+          374.02,
+          108.38,
+          482.16,
+          240.8
+        ],
+        "cos_bbox": [
+          68.0,
+          90.0,
+          157.0,
+          283.0
+        ],
+        "d_center": [
+          315.59,
+          -11.91
+        ],
+        "d_size": [
+          19.14,
+          -60.58
+        ]
+      }
+    }
+  },
+  "runtime_badge_checks": {
+    "ba-tradeable.png@可交易1": {
+      "cos_png": "ba-tradeable.png",
+      "source_card": "可交易1 (锈烂蝰蛇)",
+      "client_path": "RootObject/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh",
+      "shader": "Hero/Unlit/Unlit_Texture",
+      "main_tex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+      "compare": {
+        "pred_bbox": [
+          67.78,
+          89.53,
+          157.56,
+          283.15
+        ],
+        "cos_bbox": [
+          68.0,
+          90.0,
+          157.0,
+          282.0
+        ],
+        "d_center": [
+          0.17,
+          0.34
+        ],
+        "d_size": [
+          0.78,
+          1.62
+        ]
+      }
+    },
+    "ba-tradeable.png@可交易2": {
+      "cos_png": "ba-tradeable.png",
+      "source_card": "可交易2 (金壳龟)",
+      "client_path": "RootObject/NonQuestObjects/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh",
+      "shader": "Hero/Unlit/Unlit_Texture",
+      "main_tex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+      "compare": {
+        "pred_bbox": [
+          72.79,
+          89.53,
+          162.57,
+          283.15
+        ],
+        "cos_bbox": [
+          68.0,
+          90.0,
+          157.0,
+          282.0
+        ],
+        "d_center": [
+          5.18,
+          0.34
+        ],
+        "d_size": [
+          0.78,
+          1.62
+        ]
+      }
+    },
+    "ba-prepare.png@预备1": {
+      "cos_png": "ba-prepare.png",
+      "source_card": "预备1 (坑道地卜师)",
+      "client_path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh",
+      "shader": "Hero/Unlit/Unlit_Texture",
+      "main_tex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+      "compare": {
+        "pred_bbox": [
+          67.78,
+          89.53,
+          157.56,
+          283.15
+        ],
+        "cos_bbox": [
+          68.0,
+          90.0,
+          157.0,
+          282.0
+        ],
+        "d_center": [
+          0.17,
+          0.34
+        ],
+        "d_size": [
+          0.78,
+          1.62
+        ]
+      }
+    },
+    "ba-prepare.png@预备2": {
+      "cos_png": "ba-prepare.png",
+      "source_card": "预备2 (预言师)",
+      "client_path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh",
+      "shader": "Hero/Unlit/Unlit_Texture",
+      "main_tex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+      "compare": {
+        "pred_bbox": [
+          -165455.72,
+          135384.63,
+          -165365.93,
+          135578.25
+        ],
+        "cos_bbox": [
+          68.0,
+          90.0,
+          157.0,
+          282.0
+        ],
+        "d_center": [
+          -165523.33,
+          135295.44
+        ],
+        "d_size": [
+          0.79,
+          1.62
+        ]
+      }
+    }
+  },
+  "runtime_cards_render_json": {
+    "单种族-野兽": {
+      "card_name": "怪异魔蚊",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/单种族-野兽/render_cmd_113949.json",
+      "source_geom_json": "runtime_dump/cards/单种族-野兽/geom_cmd_113953.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "EDRIcon(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          107.79,
+          427.7,
+          433.98,
+          614.73
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "双种族-元素／鱼人": {
+      "card_name": "火鳃鱼人",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/双种族-元素／鱼人/render_cmd_114151.json",
+      "source_geom_json": "runtime_dump/cards/双种族-元素／鱼人/geom_cmd_114154.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "TLCIcon_Miniset(128x128,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          107.79,
+          427.7,
+          433.98,
+          614.73
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "可交易1": {
+      "card_name": "锈烂蝰蛇",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/可交易1/render_cmd_014524.json",
+      "source_geom_json": "runtime_dump/cards/可交易1/geom_cmd_014527.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "GenFX_Set1_Icon(128x128,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          107.79,
+          427.7,
+          433.98,
+          614.73
+        ]
+      },
+      "badges": [
+        {
+          "path": "RootObject/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh",
+          "shader": "Hero/Unlit/Unlit_Texture",
+          "material": "Tradeable_Banner",
+          "props": {
+            "_MainTex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            67.78,
+            89.53,
+            157.56,
+            283.15
+          ],
+          "screen_rect": "[710.8,113 .. 801.2,307.7] 90.3x194.7"
+        },
+        {
+          "path": "RootObject/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh/ShadowQuad",
+          "shader": "Hero/Multiply/Multiply",
+          "material": "TradeableBanner_shadow",
+          "props": {
+            "_Color": "c(0.103773594,0.103773594,0.103773594,1)",
+            "_MainTex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            71.75,
+            107.64,
+            167.92,
+            302.21
+          ],
+          "screen_rect": "[714.9,131.3 .. 811.6,326.9] 96.7x195.6"
+        }
+      ],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "可交易2": {
+      "card_name": "金壳龟",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/可交易2/render_cmd_014556.json",
+      "source_geom_json": "runtime_dump/cards/可交易2/geom_cmd_014600.json",
+      "watermark": {
+        "path": "RootObject/NonQuestObjects/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "CoreIcon_Even(128x128,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          104.34,
+          407.37,
+          435.54,
+          615.91
+        ]
+      },
+      "badges": [
+        {
+          "path": "RootObject/NonQuestObjects/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh",
+          "shader": "Hero/Unlit/Unlit_Texture",
+          "material": "Tradeable_Banner",
+          "props": {
+            "_MainTex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            72.79,
+            89.53,
+            162.57,
+            283.15
+          ],
+          "screen_rect": "[715.6,112.6 .. 806,307.4] 90.4x194.8"
+        },
+        {
+          "path": "RootObject/NonQuestObjects/TradableBannerContainer/Tradeable_Banner(Clone)/Banner_Root/Tradeable_Banner_mesh/ShadowQuad",
+          "shader": "Hero/Multiply/Multiply",
+          "material": "TradeableBanner_shadow",
+          "props": {
+            "_Color": "c(0.103773594,0.103773594,0.103773594,1)",
+            "_MainTex": "Card_Inhand_Tradeable_Banner(256x256,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            76.76,
+            107.64,
+            172.93,
+            302.21
+          ],
+          "screen_rect": "[719.6,130.8 .. 816.4,326.6] 96.8x195.8"
+        }
+      ],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "长文本1": {
+      "card_name": "熔岩猎犬",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/长文本1/render_cmd_123503.json",
+      "source_geom_json": "runtime_dump/cards/长文本1/geom_cmd_123507.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "EDRIcon_Miniset(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          101.06,
+          427.42,
+          427.26,
+          614.45
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "长文本2": {
+      "card_name": "艾森娜",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/长文本2/render_cmd_123648.json",
+      "source_geom_json": "runtime_dump/cards/长文本2/geom_cmd_123651.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "EDRIcon(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          -1412229.6,
+          135722.79,
+          -1411903.4,
+          135909.83
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "长文本3": {
+      "card_name": "玉莲帮捣蛋鬼",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/长文本3/render_cmd_123912.json",
+      "source_geom_json": "runtime_dump/cards/长文本3/geom_cmd_123916.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "JAILIcon(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          101.06,
+          427.42,
+          427.26,
+          614.45
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "长文本法术1": {
+      "card_name": "爆炸符文",
+      "card_type": "spell",
+      "source_render_json": "runtime_dump/cards/长文本法术1/render_cmd_123559.json",
+      "source_geom_json": "runtime_dump/cards/长文本法术1/geom_cmd_123602.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "GenFX_Set1_Icon(128x128,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          103.55,
+          411.4,
+          434.3,
+          624.38
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "长文本法术2": {
+      "card_name": "灵质",
+      "card_type": "spell",
+      "source_render_json": "runtime_dump/cards/长文本法术2/render_cmd_123807.json",
+      "source_geom_json": "runtime_dump/cards/长文本法术2/geom_cmd_123811.json",
+      "watermark": {
+        "path": "RootObject/NonQuestObjects/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "JAILIcon_MiniSet(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          -2159411.07,
+          135519.93,
+          -2159080.32,
+          135732.91
+        ]
+      },
+      "badges": [],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "预备1": {
+      "card_name": "坑道地卜师",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/预备1/render_cmd_014655.json",
+      "source_geom_json": "runtime_dump/cards/预备1/geom_cmd_014659.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "EVENTEvergreenIcon(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          107.79,
+          427.7,
+          433.98,
+          614.73
+        ]
+      },
+      "badges": [
+        {
+          "path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh",
+          "shader": "Hero/Unlit/Unlit_Texture",
+          "material": "Prepare_Banner",
+          "props": {
+            "_MainTex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            67.78,
+            89.53,
+            157.56,
+            283.15
+          ],
+          "screen_rect": "[710.8,113 .. 801.2,307.7] 90.3x194.7"
+        },
+        {
+          "path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh/ShadowQuad",
+          "shader": "Hero/Multiply/Multiply",
+          "material": "PrepareBanner_shadow",
+          "props": {
+            "_Color": "c(0.103773594,0.103773594,0.103773594,1)",
+            "_MainTex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            71.75,
+            107.64,
+            167.92,
+            302.21
+          ],
+          "screen_rect": "[714.9,131.3 .. 811.6,326.9] 96.7x195.6"
+        }
+      ],
+      "runes": [],
+      "multiclass_or_faction": []
+    },
+    "预备2": {
+      "card_name": "预言师",
+      "card_type": "minion",
+      "source_render_json": "runtime_dump/cards/预备2/render_cmd_014828.json",
+      "source_geom_json": "runtime_dump/cards/预备2/geom_cmd_014829.json",
+      "watermark": {
+        "path": "RootObject/Mesh/Description_mesh",
+        "shader": "Custom/Card/Unlit_2Texture2uv",
+        "second_tex": "JAILIcon(256x256,DXT5)",
+        "second_tint": "c(0.5686275,0.561608553,0.546328366,0.7734375)",
+        "blend_intensity": 2,
+        "bbox_540": [
+          -165415.71,
+          135722.79,
+          -165089.52,
+          135909.83
+        ]
+      },
+      "badges": [
+        {
+          "path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh",
+          "shader": "Hero/Unlit/Unlit_Texture",
+          "material": "Prepare_Banner (Instance)",
+          "props": {
+            "_MainTex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            -165455.72,
+            135384.63,
+            -165365.93,
+            135578.25
+          ],
+          "screen_rect": "[-2081.9,3014.8 .. -2080.2,3018.4] 1.7x3.6"
+        },
+        {
+          "path": "RootObject/PrepareableBannerContainer/Prepareable_Banner(Clone)/Banner_Root/Prepareable_Banner_mesh/ShadowQuad",
+          "shader": "Hero/Multiply/Multiply",
+          "material": "PrepareBanner_shadow (Instance)",
+          "props": {
+            "_Color": "c(0.103773594,0.103773594,0.103773594,1)",
+            "_MainTex": "Card_Inhand_Prepare_Banner(512x512,DXT1)",
+            "_LightingBlend": 0
+          },
+          "bbox_540": [
+            -165451.73,
+            135402.74,
+            -165355.56,
+            135597.31
+          ],
+          "screen_rect": "[-2081.8,3015.1 .. -2080,3018.7] 1.8x3.6"
+        }
+      ],
+      "runes": [],
+      "multiclass_or_faction": []
+    }
+  }
+}

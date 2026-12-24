@@ -1,0 +1,36 @@
+# ---------- 客户端本体 / 第三方 vendored 仓库 ----------
+hs-client/
+MSE2018/
+*.rar
+mse-source/
+vendor/
+
+# ---------- 客户端抽出的真值字体与运行时 dump（大文件，可复现） ----------
+truth/fonts/
+runtime_dump/
+runtime-dump/bin/
+runtime-dump/obj/
+runtime-dump/cmd.txt
+runtime-dump/gem_report.txt
+runtime-dump/render_*.tsv
+runtime-dump/render_*.json
+
+# ---------- MSE 编译与测试环境（保留在本地以备阶段二使用） ----------
+build_env/
+build_mse/
+build_mse_static/
+mse_test/
+archive_mse_v1/
+
+# ---------- 渲染输出与临时校验产物 ----------
+out/
+release/
+tmp/
+/*.png
+/*.jpg
+
+# ---------- 通用 ----------
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
