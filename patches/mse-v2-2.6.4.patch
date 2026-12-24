@@ -656,7 +656,7 @@ index 102202b..2053473 100644
    TextLayoutP layout;
    
 diff --git a/src/data/font.cpp b/src/data/font.cpp
-index 7259b35..cac5438 100644
+index 7259b35..ca7e3ac 100644
 --- a/src/data/font.cpp
 +++ b/src/data/font.cpp
 @@ -11,6 +11,201 @@
@@ -1015,7 +1015,7 @@ index 7259b35..cac5438 100644
  }
  
  FontRefP FontRef::make(int add_flags, bool add_underline, bool add_strikethrough, String const* other_family, Color const* other_color, double const* other_size) const {
-@@ -198,14 +464,21 @@ wxFont FontRef::toWxFont(double scale) const {
+@@ -198,17 +464,32 @@ wxFont FontRef::toWxFont(double scale) const {
      if (strikethrough()) font.MakeStrikethrough();
      return font;
    } else if (!(flags & FONT_FROM_TAG) && (flags & FONT_ITALIC) && !italic_name().empty()) {
@@ -1038,8 +1038,20 @@ index 7259b35..cac5438 100644
 +    }
    }
    // fix size
- #if defined(__WXMSW__) || defined(__WXGTK__)
-@@ -234,6 +507,10 @@ IMPLEMENT_REFLECTION_NO_SCRIPT(FontRef) {
+-#if defined(__WXMSW__) || defined(__WXGTK__)
++#if defined(__WXMSW__)
++  // Store exact 96-DPI fractional point size (= scale * size) instead of calling
++  // SetPixelSize(). In wxWidgets 3.3 MSW, SetPixelSize() derives pointSize using the
++  // session's ScreenHDC() DPI (120 at 125%, 144 at 150%), and then wxMemoryDC::SetFont()
++  // calls WXAdjustToPPI(96), shrinking all card text by 96/ScreenDPI on HiDPI displays
++  // (and even after switching back to 100% without logging out of Windows).
++  // RotatedDC::SetFont() further normalizes for window-bound DCs whose GetDPI() != 96.
++  font.SetFractionalPointSize(max(0.25, scale * size));
++#elif defined(__WXGTK__)
+   // make it independent of screen dpi, always use 96 dpi
+   // TODO: do something more sensible, and more portable
+   font.SetPixelSize(wxSize(0, -(int)(scale*size*96.0/72.0 + 0.5) ));
+@@ -234,6 +515,10 @@ IMPLEMENT_REFLECTION_NO_SCRIPT(FontRef) {
    REFLECT(shadow_blur);
    REFLECT(stroke_color);
    REFLECT(stroke_radius);
@@ -1721,7 +1733,7 @@ index ab36fad..5673309 100644
  // ----------------------------------------------------------------------------- : Sharpening
  
 diff --git a/src/gfx/resample_text.cpp b/src/gfx/resample_text.cpp
-index 148e8b3..acb8ec9 100644
+index 148e8b3..3362c9d 100644
 --- a/src/gfx/resample_text.cpp
 +++ b/src/gfx/resample_text.cpp
 @@ -18,16 +18,225 @@ void blur_image(const Image& img_in, Image& img_out);
@@ -1954,7 +1966,23 @@ index 148e8b3..acb8ec9 100644
    int xsub = static_cast<int>(text_scaling * (pos.x - xi)),
        ysub = static_cast<int>(text_scaling * (pos.y - yi));
    // draw text as mask (white text on black background)
-@@ -39,38 +248,44 @@ void draw_resampled_text(DC& dc, const String& text, const RealPoint& pos, const
+@@ -35,42 +244,59 @@ void draw_resampled_text(DC& dc, const String& text, const RealPoint& pos, const
+   wxMemoryDC mdc;
+   mdc.SelectObject(buffer);
+   clearDC_black(mdc);
+-  mdc.SetFont(dc.GetFont());
++  wxFont f = dc.GetFont();
++  #if defined(__WXMSW__)
++    // Preserve exact GDI pixel height when copying font from a window-bound DC
++    // (e.g. wxBufferedPaintDC at 125%/150% DPI) onto the 96-DPI supersample wxMemoryDC.
++    const wxWindow* win = dc.GetWindow();
++    const int src_ppi = (win && win->GetDPI().y > 0) ? win->GetDPI().y : dc.GetPPI().y;
++    const int dst_ppi = mdc.GetPPI().y;
++    if (src_ppi > 0 && dst_ppi > 0 && src_ppi != dst_ppi) {
++      f.SetFractionalPointSize(max(0.25, f.GetFractionalPointSize() * (double)src_ppi / (double)dst_ppi));
++    }
++  #endif
++  mdc.SetFont(f);
    mdc.SetTextForeground(*wxWHITE);
    mdc.DrawRotatedText(text, xsub, ysub, rad_to_deg(angle));
    mdc.SelectObject(wxNullBitmap);
@@ -3603,10 +3631,10 @@ index edaed5a..0b1d07e 100644
        } else {
 diff --git a/src/render/value/hs_name.cpp b/src/render/value/hs_name.cpp
 new file mode 100644
-index 0000000..d0de498
+index 0000000..8edb679
 --- /dev/null
 +++ b/src/render/value/hs_name.cpp
-@@ -0,0 +1,462 @@
+@@ -0,0 +1,471 @@
 +//+----------------------------------------------------------------------------+
 +//| Description:  Magic Set Editor - Program to make card games                |
 +//| Copyright:    (C) Twan van Laarhoven and the other MSE developers          |
@@ -3740,7 +3768,12 @@ index 0000000..d0de498
 +  wxFont font = s.font.toWxFont(1.0);
 +
 +  for (int pass = 0 ; pass < 2 ; ++pass) {
-+    font.SetPixelSize(wxSize(0, -(int)lround(L.em)));
++    #if defined(__WXMSW__)
++      const int ppi_y = mdc.GetPPI().y > 0 ? mdc.GetPPI().y : 96;
++      font.SetFractionalPointSize(max(0.25, L.em * 72.0 / (double)ppi_y));
++    #else
++      font.SetPixelSize(wxSize(0, -(int)lround(L.em)));
++    #endif
 +    mdc.SetFont(font);
 +    vector<int>  adv;
 +    L.total = 0;
@@ -3786,8 +3819,6 @@ index 0000000..d0de498
 +  const int    st = L.st;
 +
 +  wxFont font = s.font.toWxFont(1.0);
-+  font.SetPixelSize(wxSize(0, -(int)lround(L.em)));
-+
 +  const int pad = L.pad;
 +  const int TW  = max(1, (int)ceil(L.total) + 2 * pad);
 +  const int TH  = max(2, (int)ceil(L.em * 2.0) + 2 * pad);
@@ -3797,6 +3828,12 @@ index 0000000..d0de498
 +    tdc.SelectObject(text_bmp);
 +    clearDC_black(tdc);
 +    tdc.SetBackgroundMode(wxTRANSPARENT);
++    #if defined(__WXMSW__)
++      const int ppi_y = tdc.GetPPI().y > 0 ? tdc.GetPPI().y : 96;
++      font.SetFractionalPointSize(max(0.25, L.em * 72.0 / (double)ppi_y));
++    #else
++      font.SetPixelSize(wxSize(0, -(int)lround(L.em)));
++    #endif
 +    tdc.SetFont(font);
 +    tdc.SetTextForeground(*wxWHITE);
 +    for (size_t i = 0 ; i < L.text.length() ; ++i) {
@@ -4557,7 +4594,7 @@ index 0fdbf87..a9057d8 100644
    setFieldBorderPen(dc);
    v.draw(dc, style(), (DrawWhat)(what & ~DRAW_ACTIVE), nativeLook());
 diff --git a/src/util/rotation.cpp b/src/util/rotation.cpp
-index 94674c6..4e21169 100644
+index 94674c6..8e24d54 100644
 --- a/src/util/rotation.cpp
 +++ b/src/util/rotation.cpp
 @@ -9,7 +9,7 @@
@@ -4701,6 +4738,26 @@ index 94674c6..4e21169 100644
  
  void RotatedDC::DrawCircle(const RealPoint& center, double radius) {
    wxPoint p = tr(center);
+@@ -355,7 +382,18 @@ void RotatedDC::SetFont(const wxFont& font) {
+   }
+ }
+ void RotatedDC::SetFont(const FontRef& font, double scale) {
+-  dc.SetFont(font.toWxFont(trS(scale) * (quality == QUALITY_LOW ? 1 : text_scaling)));
++  wxFont wf = font.toWxFont(trS(scale) * (quality == QUALITY_LOW ? 1 : text_scaling));
++  #if defined(__WXMSW__)
++    // wxMSWDCImpl::SetFont calls WXAdjustToPPI(m_window->GetDPI()) when m_window != nullptr
++    // (including wxBufferedPaintDC), whereas wxMemoryDCImpl::SetFont uses GetPPI() (96).
++    // Compensate here so LOGFONT::lfHeight is always exact canvas pixels at any Windows DPI.
++    const wxWindow* win = dc.GetWindow();
++    const int ppi_y = (win && win->GetDPI().y > 0) ? win->GetDPI().y : dc.GetPPI().y;
++    if (ppi_y > 0 && ppi_y != 96) {
++      wf.SetFractionalPointSize(max(0.25, wf.GetFractionalPointSize() * 96.0 / (double)ppi_y));
++    }
++  #endif
++  dc.SetFont(wf);
+ }
+ 
+ double RotatedDC::getFontSizeStep() const {
 diff --git a/src/util/rotation.hpp b/src/util/rotation.hpp
 index 987560e..97c5cdf 100644
 --- a/src/util/rotation.hpp
