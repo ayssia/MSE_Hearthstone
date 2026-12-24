@@ -1733,10 +1733,10 @@ index ab36fad..5673309 100644
  // ----------------------------------------------------------------------------- : Sharpening
  
 diff --git a/src/gfx/resample_text.cpp b/src/gfx/resample_text.cpp
-index 148e8b3..3362c9d 100644
+index 148e8b3..43b638a 100644
 --- a/src/gfx/resample_text.cpp
 +++ b/src/gfx/resample_text.cpp
-@@ -18,16 +18,225 @@ void blur_image(const Image& img_in, Image& img_out);
+@@ -18,16 +18,284 @@ void blur_image(const Image& img_in, Image& img_out);
  // scaling factor to use when drawing resampled text
  const int text_scaling = 4;
  
@@ -1752,6 +1752,87 @@ index 148e8b3..3362c9d 100644
 +    turned into a white image whose alpha is that mask, so the shared resampler can do the
 +    work: premultiplied filtering of white-on-transparent is exactly coverage filtering,
 +    and `resample_bicubic` widens its kernel when shrinking, so no detail is skipped. */
++/// Exact 4x Euclidean disk dilation on a uint8 alpha plane (boundary-pruned, mathematically exact).
++static void dilate_alpha_euclidean(const Byte* alpha, int sw, int sh, double dilate_r_hi, std::vector<Byte>& dil) {
++  const int n = sw * sh;
++  dil.assign(alpha, alpha + n);
++  if (dilate_r_hi <= 0.05) return;
++  const int ir = (int)ceil(dilate_r_hi);
++  const double r2 = dilate_r_hi * dilate_r_hi + 1e-6;
++  std::vector<std::pair<int, int>> offsets;
++  offsets.reserve((size_t)(4 * ir * ir));
++  for (int dy = -ir ; dy <= ir ; ++dy) {
++    for (int dx = -ir ; dx <= ir ; ++dx) {
++      if ((dx != 0 || dy != 0) && dx * dx + dy * dy <= r2) offsets.push_back({dx, dy});
++    }
++  }
++  for (int y = 0 ; y < sh ; ++y) {
++    const Byte* row = alpha + (size_t)y * sw;
++    for (int x = 0 ; x < sw ; ++x) {
++      Byte v = row[x];
++      if (!v) continue;
++      // Only pixels strictly brighter than at least one 4-neighbor can improve any outer pixel.
++      bool is_boundary = (x == 0 || row[x - 1] < v) ||
++                         (x + 1 == sw || row[x + 1] < v) ||
++                         (y == 0 || row[x - sw] < v) ||
++                         (y + 1 == sh || row[x + sw] < v);
++      if (!is_boundary) continue;
++      for (const auto& off : offsets) {
++        int nx = x + off.first, ny = y + off.second;
++        if (nx >= 0 && nx < sw && ny >= 0 && ny < sh) {
++          Byte& dst = dil[(size_t)ny * sw + nx];
++          if (v > dst) dst = v;
++        }
++      }
++    }
++  }
++}
++
++/// Downsample a 4x supersampled glyph mask with exact fractional Euclidean stroke/bold compositing.
++static Image downsample_stroked_text(Bitmap& buffer, int dw, int dh, Color color, Color stroke_color, double dilate_r_hi) {
++  int sw = buffer.GetWidth(), sh = buffer.GetHeight();
++  Image src(sw, sh, false);
++  src.InitAlpha();
++  Byte* data  = src.GetData();
++  Byte* alpha = src.GetAlpha();
++  const int n = sw * sh;
++  std::vector<Byte> fg_a((size_t)n);
++  {
++    Image from_bmp = buffer.ConvertToImage();
++    const Byte* in = from_bmp.GetData();
++    for (int i = 0 ; i < n ; ++i) fg_a[i] = in[3 * i];
++  }
++  std::vector<Byte> bg_a;
++  dilate_alpha_euclidean(fg_a.data(), sw, sh, dilate_r_hi, bg_a);
++
++  const double fr = color.Red(),        fg = color.Green(),        fb = color.Blue(),        fa_m = color.Alpha() / 255.0;
++  const double sr = stroke_color.Red(), sg = stroke_color.Green(), sb = stroke_color.Blue(), sa_m = stroke_color.Alpha() / 255.0;
++  const bool same_col = (stroke_color == color);
++  for (int i = 0 ; i < n ; ++i) {
++    if (same_col) {
++      data[3 * i + 0] = color.Red();
++      data[3 * i + 1] = color.Green();
++      data[3 * i + 2] = color.Blue();
++      alpha[i] = (Byte)lround(bg_a[i] * fa_m);
++    } else {
++      double fa = (fg_a[i] / 255.0) * fa_m;
++      double ba = (bg_a[i] / 255.0) * sa_m;
++      double oa = fa + ba * (1.0 - fa);
++      if (oa <= 1e-6) {
++        data[3 * i + 0] = data[3 * i + 1] = data[3 * i + 2] = 0;
++        alpha[i] = 0;
++      } else {
++        double w_bg = ba * (1.0 - fa);
++        data[3 * i + 0] = (Byte)min(255, max(0, (int)lround((fr * fa + sr * w_bg) / oa)));
++        data[3 * i + 1] = (Byte)min(255, max(0, (int)lround((fg * fa + sg * w_bg) / oa)));
++        data[3 * i + 2] = (Byte)min(255, max(0, (int)lround((fb * fa + sb * w_bg) / oa)));
++        alpha[i]        = (Byte)min(255, max(0, (int)lround(oa * 255.0)));
++      }
++    }
++  }
++  return resample_bicubic(src, dw, dh);
++}
++
 +static void downsample_text_alpha(Bitmap& buffer, Image& img_out, double dilate_r_hi = 0.0) {
 +  int sw = buffer.GetWidth(), sh = buffer.GetHeight();
 +  int dw = img_out.GetWidth(), dh = img_out.GetHeight();
@@ -1773,32 +1854,9 @@ index 148e8b3..3362c9d 100644
 +      data[3 * i + 0] = data[3 * i + 1] = data[3 * i + 2] = 255;
 +      alpha[i] = in[3 * i];
 +    }
-+    // Fractional Euclidean disk dilation in the 4x supersampled buffer (for client-accurate
-+    // subpixel bold stroke on BlizzardGlobal without integer 3x3 square blow-up).
 +    if (dilate_r_hi > 0.05) {
-+      const int ir = (int)ceil(dilate_r_hi);
-+      const double r2 = dilate_r_hi * dilate_r_hi + 1e-6;
-+      std::vector<std::pair<int, int>> offsets;
-+      for (int dy = -ir ; dy <= ir ; ++dy) {
-+        for (int dx = -ir ; dx <= ir ; ++dx) {
-+          if (dx * dx + dy * dy <= r2) offsets.push_back({dx, dy});
-+        }
-+      }
-+      std::vector<Byte> dil((size_t)n, 0);
-+      for (int y = 0 ; y < sh ; ++y) {
-+        const Byte* row_in = alpha + (size_t)y * sw;
-+        for (int x = 0 ; x < sw ; ++x) {
-+          Byte v = row_in[x];
-+          if (!v) continue;
-+          for (const auto& off : offsets) {
-+            int nx = x + off.first, ny = y + off.second;
-+            if (nx >= 0 && nx < sw && ny >= 0 && ny < sh) {
-+              Byte& dst = dil[(size_t)ny * sw + nx];
-+              if (v > dst) dst = v;
-+            }
-+          }
-+        }
-+      }
++      std::vector<Byte> dil;
++      dilate_alpha_euclidean(alpha, sw, sh, dilate_r_hi, dil);
 +      memcpy(alpha, dil.data(), (size_t)n);
 +    }
 +  }
@@ -1949,24 +2007,25 @@ index 148e8b3..3362c9d 100644
 +void draw_resampled_text(DC& dc, const String& text, const RealPoint& pos, const RealRect& rect, Radians angle, Color color, int blur_radius, Color stroke_color, double stroke_radius, double stretch, double curve, double curve_skew, double squash, double box_width, double curve_origin_x, double curve_item_per_px_x, double curve_item_per_px_y) {
    // transparent text can be ignored
    if (color.Alpha() == 0) return;
-+  // Subpixel bold emulation: when stroke_color == color and blur_radius == 0, apply exact
-+  // Euclidean disk dilation inside the 4x supersampled buffer BEFORE downsampling so fractional
-+  // radii (e.g. 0.57 px at 540x670) match the client instead of snapping to integer 3x3 dilation.
-+  const bool subpixel_bold = (stroke_radius > 0.01 && blur_radius == 0 && stroke_color == color);
-+  const int bold_pad = subpixel_bold ? ((int)ceil(stroke_radius) + 1) : 0;
++  // Subpixel 4x Euclidean stroke/bold: when blur_radius == 0 and no legacy curve warp is active,
++  // dilate and composite directly inside the 4x supersampled buffer BEFORE bicubic downsampling.
++  // Eliminates 1x anti-alias halo inflation and integer stroke snapping across all zoom levels.
++  const bool has_curve = !almost_equal(curve, 0.0) || !almost_equal(curve_skew, 0.0) || !almost_equal(squash, 1.0);
++  const bool subpixel_stroke = (stroke_radius > 0.01 && blur_radius == 0 && !has_curve);
++  const int stroke_pad = subpixel_stroke ? ((int)ceil(stroke_radius) + 1) : 0;
    // enlarge slightly; some fonts are larger then the GetTextExtent tells us (especially italic fonts)
 -  int w = static_cast<int>(rect.width) + 4, h = static_cast<int>(rect.height) + 2;
-+  int w = static_cast<int>(rect.width) + 4 + 2 * bold_pad,
-+      h = static_cast<int>(rect.height) + 2 + 2 * bold_pad;
++  int w = static_cast<int>(rect.width) + 4 + 2 * stroke_pad,
++      h = static_cast<int>(rect.height) + 2 + 2 * stroke_pad;
    // determine sub-pixel position
 -  int xi = static_cast<int>(rect.x),
 -      yi = static_cast<int>(rect.y);
-+  int xi = static_cast<int>(rect.x) - bold_pad,
-+      yi = static_cast<int>(rect.y) - bold_pad;
++  int xi = static_cast<int>(rect.x) - stroke_pad,
++      yi = static_cast<int>(rect.y) - stroke_pad;
    int xsub = static_cast<int>(text_scaling * (pos.x - xi)),
        ysub = static_cast<int>(text_scaling * (pos.y - yi));
    // draw text as mask (white text on black background)
-@@ -35,42 +244,59 @@ void draw_resampled_text(DC& dc, const String& text, const RealPoint& pos, const
+@@ -35,42 +303,64 @@ void draw_resampled_text(DC& dc, const String& text, const RealPoint& pos, const
    wxMemoryDC mdc;
    mdc.SelectObject(buffer);
    clearDC_black(mdc);
@@ -1987,22 +2046,27 @@ index 148e8b3..3362c9d 100644
    mdc.DrawRotatedText(text, xsub, ysub, rad_to_deg(angle));
    mdc.SelectObject(wxNullBitmap);
 -  // downsample
-+  // downsample (applying 4x Euclidean dilation when subpixel_bold is active)
++  // compute target size
    double ca = fabs(cos(angle)), sa = fabs(sin(angle));
    w += int(w * (stretch - 1) * ca); // GCC makes annoying conversion warnings if *= is used here.
    h += int(h * (stretch - 1) * sa);
++  if (subpixel_stroke) {
++    Image stroked = downsample_stroked_text(buffer, w, h, color, stroke_color, stroke_radius * text_scaling);
++    dc.DrawBitmap(stroked, xi, yi);
++    return;
++  }
    Image img(w, h, false);
 -  downsample_to_alpha(buffer, img);
 -  // if there is no stroke effect, just add blur and draw
 -  if (stroke_radius == 0) {
 -    if (blur_radius == 0) {
-+  downsample_text_alpha(buffer, img, subpixel_bold ? stroke_radius * text_scaling : 0.0);
++  downsample_text_alpha(buffer, img, 0.0);
 +  // lay the text on the curved ribbon, if requested (see bend_alpha_image)
-+  if (!almost_equal(curve, 0.0) || !almost_equal(curve_skew, 0.0) || !almost_equal(squash, 1.0)) {
++  if (has_curve) {
 +    bend_alpha_image(img, xi, yi, curve * box_width, curve_skew * box_width, squash, box_width,
 +                     curve_origin_x, curve_item_per_px_x, curve_item_per_px_y);
 +  }
-+  const int stroke_px = subpixel_bold ? 0 : max(0, (int)lround(stroke_radius));
++  const int stroke_px = max(0, (int)lround(stroke_radius));
 +  // if there is no post-downsample stroke effect, just add blur and draw
 +  if (stroke_px == 0) {
 +    if (blur_radius == 0) {
@@ -2018,10 +2082,6 @@ index 148e8b3..3362c9d 100644
 +      }
 +      fill_image(img, color);
 +      dc.DrawBitmap(img, xi, yi);
-+    }
-+    else {
-+      Image s_img = make_stroke_image(img, color, 0, blur_radius);
-+      dc.DrawBitmap(s_img, xi-blur_radius, yi-blur_radius);
      }
 -  }
 -  // otherwise add stroke effect, add copy of text on top, draw
@@ -2030,6 +2090,10 @@ index 148e8b3..3362c9d 100644
 -    Image s_img = make_stroke_image(img, stroke_color, stroke_radius, blur_radius);
 -    if (stroke_color != color) {
 -      fill_image(img, color);
++    else {
++      Image s_img = make_stroke_image(img, color, 0, blur_radius);
++      dc.DrawBitmap(s_img, xi-blur_radius, yi-blur_radius);
++    }
 +  }
 +  // otherwise add stroke effect, add copy of text on top, draw
 +  else {

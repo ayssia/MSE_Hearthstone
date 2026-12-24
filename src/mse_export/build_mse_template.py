@@ -353,9 +353,10 @@ def compute_number_params(specs):
             cy_mse = cy - sy_f * em_px
 
             size_pt = round(em_px * 0.75, 2)
-            # Stroke radius: client ~5.6% of ink height (~0.70 * em) -> ~0.039 * em px
-            # At 540x670 (em ~ 105..113px), stroke_px ~ 4 px (power cost em ~ 85px -> 3 px)
-            stroke_px = max(2, int(round(em_px * 0.036)))
+            # Exact client 4x Euclidean outline radius: BelweNumbers gh ~ 0.65 * em_px,
+            # verified against live SoloStone & official client renders -> ~0.044 * gh = 0.0285 * em_px
+            # (cost ~3.21px, attack ~3.02px, health ~2.94px, power cost ~2.43px at 540x670).
+            stroke_px = em_px * 0.0285
             stroke_r_15 = round(stroke_px * 15.0 / size_pt, 4)
             # Editor rect: wide enough for 2 digits, tall enough (>= 1.25 * em) so MSE never auto-shrinks!
             box_w = int(round(max(100, em_px * 1.35)))
@@ -401,8 +402,8 @@ def compute_race_params(specs):
             cs_h = bh / (tr.RACE_K * (1.0 + (n_lines - 1) * ls) * tr.RACE_ZHCN_FS * 0.1)
             em_px = tr.RACE_ZHCN_FS * cs_h * 0.1 * node_scale * ppu
             size_pt = round(em_px * 0.75, 2)
-            # Outline = ~0.068 * em -> ~2px single, ~2px dual at 540x670
-            stroke_px = max(1, int(round(em_px * 0.068)))
+            # Exact client 4x Euclidean outline = 3 texels at fontSize 45 -> ~0.068 * em_px
+            stroke_px = em_px * 0.068
             stroke_r_15 = round(stroke_px * 15.0 / size_pt, 4)
 
             box_w = int(round(bw * node_scale * ppu))

@@ -46,7 +46,7 @@ NAME_TRACKING_PX = 1.0
 #   health: truth_center=(430.8,604.0) vs node=(429.7,594.5) -> delta=(+1.08, +9.57), em ratio=1.1267
 # Offsets are proportional to each gem's rendered em_px relative to the minion reference em_px.
 NUM_ZHCN_SCALE = 1.125
-NUM_OUTLINE_RATIO = 0.056
+NUM_OUTLINE_RATIO = 0.044
 NUM_REF_DELTAS = {
     # role -> (dx_ref, dy_ref, ref_em_540)
     "cost":   (-3.33, +5.29, 100.15),
