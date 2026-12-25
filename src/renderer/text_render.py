@@ -59,6 +59,12 @@ NUM_REF_DELTAS = {
 RACE_K = 1.00586
 RACE_ZHCN_FS = 45.0
 
+# CardmonyOS hero-text.png sits ~7.5px lower than Unity Card_Hand_Hero/Description_mesh
+# and its curved top gold corners enter clear parchment at y=462..583 (mid=522.5, x=138..402).
+# Keep truth/specs/card_specs.json pure Unity truth and compensate for CardmonyOS art here.
+HERO_DESC_COS_DELTA = (+1.0, +9.5)       # (dx_px, dy_px) -> center=(269.56, 522.00)
+HERO_DESC_COS_BOX_LOCAL = (1.64, 0.78)   # -> box_px=(253.37, 120.50), y=[461.75..582.25]
+
 
 @lru_cache(maxsize=8)
 def load_specs():
@@ -351,9 +357,10 @@ def render_description(card_type, text, specs=None, color_override=None):
 
     loc = dspec.get("zhcn_override") or {}
     cs_mod = float(loc.get("unbound_char_size_modifier") or 1.0)
+    box_local = HERO_DESC_COS_BOX_LOCAL if card_type == "hero" else dspec["box_local"]
     lay = layout_description(
         text,
-        dspec["box_local"],
+        box_local,
         font_size=dspec["font_size"],
         char_size_init=dspec["char_size_prefab"] * 0.01 * cs_mod,
         node_scale=node_scale,
@@ -366,6 +373,9 @@ def render_description(card_type, text, specs=None, color_override=None):
     em_px = lay["em_local"] * node_scale * ppu
     pitch_px = em_px * PITCH_RATIO
     cx, cy = dspec["center_px"]
+    if card_type == "hero":
+        cx += HERO_DESC_COS_DELTA[0]
+        cy += HERO_DESC_COS_DELTA[1]
     color = tuple(color_override[:3]) if color_override else tuple((dspec["text_color"] or [30, 23, 16, 255])[:3])
 
     ss = 4

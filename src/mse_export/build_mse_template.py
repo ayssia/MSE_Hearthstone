@@ -304,8 +304,16 @@ def compute_desc_params(specs):
         ds = specs[ct]["uber_texts"]["desc"]
         loc = ds.get("zhcn_override") or {}
         cs_mod = float(loc.get("unbound_char_size_modifier") or 1.0)
-        cx, cy = ds["center_px"]
-        bw, bh = ds["box_px"]
+        cx, cy = list(ds["center_px"])
+        bw, bh = list(ds["box_px"])
+        if ct == "hero":
+            # Compensate for CardmonyOS hero-text.png sitting ~7.5px lower than Unity Description_mesh
+            ppu = specs[ct]["transform"]["ppu"]
+            sc = ds["world_scale"][0]
+            cx += tr.HERO_DESC_COS_DELTA[0]
+            cy += tr.HERO_DESC_COS_DELTA[1]
+            bw = tr.HERO_DESC_COS_BOX_LOCAL[0] * sc * ppu
+            bh = tr.HERO_DESC_COS_BOX_LOCAL[1] * sc * ppu
         em_px = ds["em_px_540"] * cs_mod
         size_pt = round(em_px * 0.75, 2)
         min_pt = round(em_px * 0.20 * 0.75, 2)
